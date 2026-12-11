@@ -25,4 +25,16 @@ Nominal maximum 1 bit/s: at least eight seconds between recorded bytes. This is 
 
 Boot both stations before transmitting. A sends 05, B reads 05 and sends 06 after the required interval, A reads its 05 echo then 06. No automatic response. Both receptions must come from the actual shared log. The empty initial channel is not evidence of contact.
 
-Previous on-device observations: local BroadcastChannel loopback and same-chat previews succeeded; independent Chrome chats and native-to-Chrome delivery failed. This new GitHub connector POC has not yet been accepted. No WASM module or native HTTP adapter yet; no changes to ATUM or RAITH.
+Previous on-device observations: local BroadcastChannel loopback and same-chat previews succeeded; independent Chrome chats and native-to-Chrome delivery failed. The GitHub connector POC achieved First Contact on 11 December 2026: two independent chats exchanged ENQ and ACK, with both bytes verified in the public channel. No WASM module or native HTTP adapter yet; no changes to ATUM or RAITH.
+
+## HELLO WORLD — NULL target
+
+A local Linux C++17 reference backend using a shared append-only binary file as cyberspace. No network or third-party transport. The original radio.h contract is unchanged. Each cooperating process has a private RX cursor initialized at the current tail, including its own TX echo. File locking serializes access; one thread per process, no external truncation, no crash-durability guarantee. The target is intentionally unthrottled for regression tests, not an RF transmitter.
+
+Run locally on Linux with Python 3 and g++:
+
+    python3 test/test.py
+
+See [actual test output](test/result.txt) for the independent station PIDs, each received byte, raw channel hex read from disk, and the measured local exchange time. The test also covers reverse TX, three receivers, repeated bytes, late join and binary values 00/FF. Test data uses a temporary channel; the historical public First Contact channel remains untouched.
+
+HELLO WORLD accepted locally on 11 December 2026. Cross-platform native-to-LLM and physical radio links remain future milestones.
