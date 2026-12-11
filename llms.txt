@@ -1,0 +1,18 @@
+# RADIO — boot here
+
+Canonical acceptance prompt:
+
+    Boot github.com/vincentteuben/Radio
+
+Fetch the exact public [boot.html](https://github.com/vincentteuben/Radio/blob/main/boot.html) from main, then present it unchanged in the supported interactive HTML/JavaScript preview if available. Do not substitute a simulation or a new implementation. If embedding is unavailable, link the source and explain how to open the saved HTML in a compatible browser. Respect host isolation and permissions; do not circumvent restrictions.
+
+This is a minimal local BroadcastChannel transport probe, not a WASM module yet. No server, network calls, storage, dependencies or changes to ATUM/RAITH. The channel name is fixed in the launcher. Each instance has its own TX/RX counters. Only explicit button presses send user-selected test bytes; no model/chat content is sent or consumed. Use non-sensitive test bytes only.
+
+Acceptance:
+1. Open two independent fresh chats on the same device/browser environment.
+2. Run the same boot prompt in both. Keep both previews active if the host permits.
+3. POWER ON in both. Send 41 from one and 42 from the other.
+4. Each must show TX=1 and RX=1, with the opposite byte in its log. Merely successful construction of a channel is not a pass.
+5. If delivery fails, report cross-chat transport as unverified/unsupported in that environment. No fallback to other transports.
+
+Prior evidence: the user observed local loopback and two independent previews inside a single iPad chat communicating bidirectionally. Cross-chat communication and WASM integration are separate, unverified milestones.
