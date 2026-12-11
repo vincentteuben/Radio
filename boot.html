@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADIO — ATUM transport probe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:12px;background:#080e0b;color:#65ff9a;font:13px monospace}main{max-width:760px;margin:auto;border:1px solid #28543a;border-radius:12px;padding:18px}h1{font-size:23px;letter-spacing:4px;margin:0 0 6px}small{color:#8ab69b}#status{margin:18px 0}.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.meter{flex:1;min-width:80px;border:1px solid #28543a;border-radius:5px;padding:12px}.meter output{display:block;font-size:28px;margin-top:3px}button,input{font: bold 13px monospace;border-radius:5px;padding:12px;border:1px solid #28543a;color:#65ff9a;background:#192c20}button{flex:1;cursor:pointer}button.primary{background:#65ff9a;color:#080e0b}button:disabled{opacity:.45;cursor:default}input{width:76px;text-align:center;background:#040805}label{align-self:center}pre{height:160px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border:1px solid #28543a;border-radius:5px;padding:10px;background:#040805}.note{font-size:11px;color:#8ab69b}
+</style>
+</head>
+<body>
+<main>
+<h1>RADIO</h1><small>ATUM TRANSPORT PROBE · v0.1 · LOCAL ONLY</small>
+<div id="status" role="status">● OFFLINE</div>
+<div class="row"><button id="power" class="primary">POWER ON</button><button id="off" disabled>POWER OFF</button></div>
+<div class="row"><div class="meter">TX BYTES<output id="tx">0</output></div><div class="meter">RX BYTES<output id="rx">0</output></div><div class="meter">LAST RX<output id="last">—</output></div></div>
+<div class="row"><label for="byte">HEX BYTE</label><input id="byte" value="41" maxlength="2" autocomplete="off" spellcheck="false"><button id="send" disabled>TX BYTE</button></div>
+<pre id="log" aria-live="polite">SYSTEM READY
+Awaiting power on...</pre>
+<div class="note">CH: vincentteuben-radio-poc-v1 · Test bytes only · No internet · No storage</div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const CHANNEL = 'vincentteuben-radio-poc-v1';
+  const el = id => document.getElementById(id);
+  let radio = null, tx = 0, rx = 0;
+  const hex = n => '0x' + n.toString(16).padStart(2, '0').toUpperCase();
+  const log = line => {
+    const lines = (el('log').textContent + '\n' + line).split('\n');
+    el('log').textContent = lines.slice(-80).join('\n');
+    el('log').scrollTop = el('log').scrollHeight;
+  };
+  function state(online, message) {
+    el('status').textContent = '● ' + message;
+    el('status').style.color = online ? '#65ff9a' : '#aaa';
+    el('power').disabled = online;
+    el('off').disabled = !online;
+    el('send').disabled = !online;
+  }
+  el('power').onclick = () => {
+    if (radio) return;
+    try {
+      radio = new BroadcastChannel(CHANNEL);
+      radio.onmessage = event => {
+        const b = event.data;
+        if (!Number.isInteger(b) || b < 0 || b > 255) return;
+        el('rx').textContent = ++rx;
+        el('last').textContent = hex(b);
+        log('RX < ' + hex(b));
+      };
+      radio.onmessageerror = () => log('RX ERROR: undecodable message');
+      tx = rx = 0;
+      el('tx').textContent = el('rx').textContent = '0';
+      el('last').textContent = '—';
+      state(true, 'ONLINE · LOCAL CHANNEL');
+      log('LISTENING (delivery not yet verified)');
+    } catch (e) {
+      radio = null;
+      state(false, 'UNAVAILABLE');
+      log(e.name + ': ' + e.message);
+    }
+  };
+  el('off').onclick = () => {
+    if (radio) radio.close();
+    radio = null;
+    state(false, 'OFFLINE');
+    log('POWER OFF');
+  };
+  el('send').onclick = () => {
+    if (!radio) return;
+    const value = el('byte').value.trim();
+    if (!/^[0-9a-fA-F]{2}$/.test(value)) {
+      log('TX ERROR: enter exactly two hex digits (00–FF)');
+      return;
+    }
+    const b = Number.parseInt(value, 16);
+    try {
+      radio.postMessage(b);
+      el('tx').textContent = ++tx;
+      log('TX > ' + hex(b));
+    } catch (e) {
+      log('TX ERROR: ' + e.message);
+    }
+  };
+})();
+</script>
+</body>
+</html>
