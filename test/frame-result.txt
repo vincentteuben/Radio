@@ -1,0 +1,4 @@
+PASS: separate TX/RX processes, addressed Hello World!, empty and 255-byte frames
+PASS: binary escaping, malformed escape, late join, overflow, resync
+HELLO WORLD WIRE (31 bytes): 7E FF FF FF FF FF FF FF FF 13 37 F7 4A 49 AF 75 4D 0C 48 65 6C 6C 6F 20 57 6F 72 6C 64 21 7E
+PASS: raw local cyberspace bytes read from disk

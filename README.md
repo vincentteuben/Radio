@@ -38,3 +38,7 @@ Run locally on Linux with Python 3 and g++:
 See [actual test output](test/result.txt) for the independent station PIDs, each received byte, raw channel hex read from disk, and the measured local exchange time. The test also covers reverse TX, three receivers, repeated bytes, late join and binary values 00/FF. Test data uses a temporary channel; the historical public First Contact channel remains untouched.
 
 HELLO WORLD accepted locally on 11 December 2026. Cross-platform native-to-LLM and physical radio links remain future milestones.
+
+## Cyberspace Frame v0.1
+
+See [the wire specification](FRAME.md), [portable frame layer](src/frame.h), and [native test evidence](test/frame-result.txt). Run `sh test/frame.sh`. The original radio contract and historical public channel are unchanged. Tested only on the local NULL backend.
