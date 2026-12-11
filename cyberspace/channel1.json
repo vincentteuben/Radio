@@ -8,6 +8,11 @@
       "sequence": 1,
       "unix_seconds": 1796957413,
       "byte": "05"
+    },
+    {
+      "sequence": 2,
+      "unix_seconds": 1796957503,
+      "byte": "06"
     }
   ]
 }
