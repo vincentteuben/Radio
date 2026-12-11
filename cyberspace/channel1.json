@@ -3,5 +3,11 @@
   "bitrate_bps": 1,
   "min_tx_interval_seconds": 8,
   "max_transmissions": 32,
-  "transmissions": []
+  "transmissions": [
+    {
+      "sequence": 1,
+      "unix_seconds": 1796957413,
+      "byte": "05"
+    }
+  ]
 }
