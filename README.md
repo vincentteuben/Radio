@@ -1,6 +1,8 @@
-# RADIO
+# RADIO — FIRST CONTACT
 
-A tiny local byte radio transport experiment for the PocketOS / ATUM ecosystem.
+**1 baud. Open cyberspace. First Contact.**
+
+A bounded public byte-radio experiment for the PocketOS / ATUM ecosystem. Every transmitted byte is human-readable in the public ether and its Git history.
 
 ## Boot
 
@@ -8,18 +10,19 @@ A tiny local byte radio transport experiment for the PocketOS / ATUM ecosystem.
 Boot github.com/vincentteuben/Radio
 ```
 
-See [llms.txt](llms.txt) for the launch contract and [boot.html](boot.html) for the canonical dependency-free radio.
+See [llms.txt](llms.txt) for exact manual TX/RX semantics and acceptance steps. Inspect the live [public channel](cyberspace/channel1.json).
 
-## Acceptance
+## Architecture
 
-Open two independent chats in the same compatible host. Boot the radio in each, power both on, send hex 41 from one and hex 42 from the other. Each must receive the opposite byte. If either does not, cross-chat delivery has not been demonstrated.
+- [src/radio.h](src/radio.h): byte-level contract.
+- [src/radio_github.cpp](src/radio_github.cpp): portable C++ protocol core, requiring a platform-provided GitHub read/CAS/clock adapter. Native REST implementation is not yet included.
+- [cyberspace/channel1.json](cyberspace/channel1.json): ordered append-only public byte log, one independent cursor per receiver; local TX echo included.
+- [boot.html](boot.html): previous local BroadcastChannel experiment, not the default.
 
-## Scope
+Nominal maximum 1 bit/s: at least eight seconds between recorded bytes. This is not a continuous stream or guaranteed real-time speed. Manual explicit user commands only, no polling, at most 32 lifetime transmissions for this experiment. No automatic retries. Use non-sensitive test bytes only; everything is public. Follow [GitHub REST best practices](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api).
 
-- Local BroadcastChannel only, fixed test channel, manual one-byte transmission (00–FF).
-- TX counts successful local post operations, not delivery acknowledgments. RX counts actual received valid bytes.
-- No network, server, persistent storage, user/chat data, or model automation. Use test bytes only.
-- Same-origin/storage-partition and lifecycle restrictions apply. Do not circumvent host restrictions.
-- JavaScript transport probe only. No WASM module or changes to ATUM, RAITH or PocketOS contracts yet.
+## First Contact
 
-Observed before this release: local loopback and bidirectional communication between two previews in one native iPad ChatGPT conversation. This canonical launcher and cross-chat delivery still require on-device acceptance.
+Boot both stations before transmitting. A sends 05, B reads 05 and sends 06 after the required interval, A reads its 05 echo then 06. No automatic response. Both receptions must come from the actual shared log. The empty initial channel is not evidence of contact.
+
+Previous on-device observations: local BroadcastChannel loopback and same-chat previews succeeded; independent Chrome chats and native-to-Chrome delivery failed. This new GitHub connector POC has not yet been accepted. No WASM module or native HTTP adapter yet; no changes to ATUM or RAITH.
