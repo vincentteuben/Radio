@@ -108,7 +108,7 @@ def exchange(commands, monitor, collision=False):
             reports = []
             for log in logs:
                 log.seek(0)
-                reports.append(log.read().decode('ascii'))
+                reports.append(log.read().decode('utf-8'))
             return bytes(air), reports[:-1], reports[-1], [p.pid for p in processes]
         finally:
             for proc in processes:
