@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
             Decoder decoder;
             Frame rx;
             unsigned accepted = 0;
-            for (unsigned j = 0; j < 31; ++j) {
+            for (unsigned j = 0; j < 33; ++j) {
                 if (!decoder.receive(rx)) continue;
                 uint8_t broadcast[8], zero[8]{};
                 memset(broadcast, 0xFF, 8);
@@ -69,9 +69,9 @@ int main(int argc, char** argv) {
     std::ifstream in(argv[1], std::ios::binary);
     std::vector<uint8_t> air((std::istreambuf_iterator<char>(in)), {});
     const uint8_t expected[] = {
-        0x7E, 0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,
-        0,0,0,0,0,0,0,0, 0x0C,
-        0x48,0x65,0x6C,0x6C,0x6F,0x20,0x57,0x6F,0x72,0x6C,0x64,0x21,0x7E
+        0x7E, 0,0,0,0,0,0,0,0,
+        0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF, 0x0C,
+        0x48,0x65,0x6C,0x6C,0x6F,0x20,0x57,0x6F,0x72,0x6C,0x64,0x21,0xE4,0xD5,0x7E
     };
     assert(air.size() == sizeof(expected) && memcmp(air.data(), expected, sizeof(expected)) == 0);
     printf("CYBERSPACE (%zu bytes):", air.size());

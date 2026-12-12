@@ -39,12 +39,16 @@ See [actual test output](test/result.txt) for the independent station PIDs, each
 
 HELLO WORLD accepted locally on 11 December 2026. Cross-platform native-to-LLM and physical radio links remain future milestones.
 
-## Cyberspace Frame v0.1
+## Historical Cyberspace Frame v0.1
 
 See [the wire specification](FRAME.md), [portable frame layer](src/frame.h), and [native test evidence](test/frame-result.txt). Run `sh test/frame.sh`. The original radio contract and historical public channel are unchanged. Tested only on the local NULL backend.
 
-## First Broadcast — Station Zero
+## Historical First Broadcast — Station Zero
 
 On 11 December 2026, the local NULL-target test transmitted exactly one Cyberspace Frame from EUID 00:00:00:00:00:00:00:00 to FF:FF:FF:FF:FF:FF:FF:FF with the 12-byte payload `Hello World!`. Three independent receiver processes with test EUIDs 1, 2 and 3 each decoded the broadcast once. The test read all 31 bytes back from the local binary channel and verified their exact contents. No real RF or online radio traffic occurred; the original public First Contact channel remains untouched. Zero is a test station identity, not a globally allocated address.
 
 Run `sh test/broadcast.sh`; see [actual test evidence](test/broadcast-result.txt). Neither the byte contract nor the frame format changed.
+
+## Current MAC v0.2 — LocalLink and monitor
+
+See [FRAME.md](FRAME.md) and [LIVE.md](LIVE.md). The sections above describe the earlier experiments; their saved result files are historical. The current source uses source-first addressing and CRC16. Linux: `make test` runs only offline tests. `python3 tools/locallink.py --tx ./build/hello_world --rx ./build/monitor --rx ./build/monitor` connects independent processes with anonymous pipes and explicit fan-out. LocalLink is a finite one-transmitter POC, not yet a multi-transmitter mesh. `python3 tools/cybernet_monitor.py` is a manually invoked RX-only public snapshot. The legacy channel is preserved, and the new MAC log starts empty. No live TX, QSL, or callsign is authorized by this milestone.

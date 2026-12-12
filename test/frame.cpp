@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
     radio_null_shutdown();
     std::ifstream in(argv[1], std::ios::binary);
     std::vector<uint8_t> air((std::istreambuf_iterator<char>(in)), {});
-    assert(air.size() >= 31 && air[0] == flag && air[30] == flag);
+    assert(air.size() >= 33 && air[0] == flag && air[32] == flag);
     Decoder late; Frame rx; int frames = 0;
     for (size_t i = 10; i < air.size(); ++i) if (late.feed(air[i], rx)) ++frames;
     assert(frames == 2);
@@ -68,13 +68,13 @@ int main(int argc, char** argv) {
     assert(!bad.feed(flag, untouched));
     for (size_t i = 0; i < max_body + 10; ++i) assert(!bad.feed(1, untouched));
     assert(!bad.feed(flag, untouched) && untouched.length == 99);
-    for (size_t i = 0; i < 31; ++i) {
-        bool ok = bad.feed(air[i], rx); assert(ok == (i == 30));
+    for (size_t i = 0; i < 33; ++i) {
+        bool ok = bad.feed(air[i], rx); assert(ok == (i == 32));
     }
     assert(rx.length == 12);
     puts("PASS: separate TX/RX processes, addressed Hello World!, empty and 255-byte frames");
     puts("PASS: binary escaping, malformed escape, late join, overflow, resync");
-    printf("HELLO WORLD WIRE (%zu bytes):", size_t(31));
+    printf("HELLO WORLD WIRE (%zu bytes):", size_t(33));
     for (size_t i = 0; i < 31; ++i) printf(" %02X", unsigned(air[i]));
     puts("\nPASS: raw local cyberspace bytes read from disk");
 }
