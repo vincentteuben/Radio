@@ -7,7 +7,11 @@
 // read/CAS write and a trusted UTC clock. No background I/O.
 namespace radio_github {
 constexpr size_t capacity = 32;
-struct Transmission { uint32_t sequence; uint64_t unix_seconds; uint8_t byte; };
+struct Transmission {
+    uint32_t sequence;
+    uint64_t unix_seconds;
+    uint8_t byte;
+};
 struct Channel {
     Transmission transmissions[capacity]{};
     size_t count = 0;
@@ -17,12 +21,12 @@ struct Host {
     virtual ~Host() = default;
     // Read main:cyberspace/channel1.json, validate fixed metadata and exact
     // JSON schema; reject more than capacity records or invalid byte strings.
-    virtual bool read(Channel& out) = 0;
+    virtual bool read( Channel& out ) = 0;
     // Replace channel using its original blob_sha as CAS precondition.
     // True ONLY after confirmed write. Never retry automatically.
-    virtual bool write(const Channel& replacement) = 0;
-    virtual bool utc_now(uint64_t& unix_seconds) = 0;
+    virtual bool write( const Channel& replacement ) = 0;
+    virtual bool utc_now( uint64_t& unix_seconds ) = 0;
 };
 // Boot live: snapshot current tail. RX includes own transmissions.
-bool boot(Host& host);
+bool boot( Host& host );
 }
