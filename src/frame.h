@@ -14,7 +14,8 @@
 //   | FLAG | SOURCE |  DEST  | LEN | PAYLOAD | CRC | FLAG |
 //   +------+--------+--------+-----+---------+-----+------+
 //    1 byte  8 bytes  8 bytes   1     0..255     2     1
-//   Body and CRC are escaped on the wire.
+//   Local ACK extension (optional): CONTROL + 32-bit SEQUENCE before CRC.
+//   Body, extension and CRC are escaped on the wire.
 //
 // =============================================================================
 
@@ -24,9 +25,11 @@
 #include <string.h>
 
 namespace cyberspace {
+
 constexpr uint8_t flag = 0x7E, escape = 0x7D;
 constexpr size_t header_size = 17, crc_size = 2, max_body = 279, max_wire = 560;
 enum class Control : uint8_t { data = 0, request = 1, ack = 2 };
+
 struct Frame {
     uint8_t source[8]{};
     uint8_t destination[8]{};
@@ -74,6 +77,7 @@ class Decoder {
     uint8_t body[max_body]{};
     size_t count = 0;
     bool active = false, escaped = false, invalid = false;
+
 public:
     // Output is untouched on false; a delimiter always re-synchronizes.
     bool feed( uint8_t b, Frame& out ) {
@@ -128,6 +132,7 @@ public:
             invalid = true;
         return false;
     }
+    // Consume a single byte; partial frames remain in the decoder.
     bool receive( Frame& out ) {
         uint8_t b;
         return radio_rx( b ) && feed( b, out );

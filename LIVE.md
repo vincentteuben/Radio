@@ -46,16 +46,21 @@ Public ACK, autonomous traffic, mesh, physical RF and ATUM integration are
 separate acceptance milestones. The local MAC API and byte-level contract
 are unchanged. Test EUIDs do not confer authentication.
 
-## Acceptance
+## Offline acceptance
 
     make test
-    python3 tools/cybernet_monitor.py
 
 The test suite uses a fake host, the native MAC station and an independent
 reference wire. It checks TX/RX, unicast filtering, echo, escaped payload,
 explicit restart cursor, corrupt frames, airtime, full log and failed CAS
 without retry. It does not publish to the live channel. The monitor is a
 separate manually invoked RX-only snapshot of both historical logs.
+
+## Deliberate live acceptance
+
+The following manually invoked monitor performs a public read, not a local test:
+
+    python3 tools/cybernet_monitor.py
 
 For live acceptance: first receive the existing Station Zero record from
 an independent native station. Then, only on explicit authorization,

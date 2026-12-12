@@ -2,7 +2,8 @@
 //
 // RADIO - local MAC timing contract
 //
-// Only offline targets implement these functions. The public byte API is unchanged.
+// Offline targets provide real timing; the one-shot public station supplies
+// inert stubs and never enters ACK wait. The byte API remains unchanged.
 //
 // =============================================================================
 

@@ -17,15 +17,23 @@
 #include "mac_wait.h"
 
 namespace cyberspace {
+
 class Mac {
+
+    // Address and timing policy.
     static constexpr uint64_t all = UINT64_MAX;
     static constexpr uint32_t ack_timeout_ms = 1000;
+
+    // Per-station state; one caller and one outstanding request.
     uint64_t address;
     uint32_t sequence = 0;
     Decoder decoder;
+
+    // Bounded receive queue used while waiting for a local ACK.
     Frame pending[4]{};
     unsigned head = 0, count = 0;
 
+    // EUIDs use big-endian wire order, independent of host byte order.
     static void encode( uint8_t (&bytes)[8], uint64_t value ) {
         for( int i = 7; i >= 0; --i ) {
             bytes[i] = uint8_t( value );
@@ -73,6 +81,7 @@ public:
         if( !ack ) return transmit( destination, data, length );
         if( ++sequence == 0 ) ++sequence;
         if( !transmit( destination, data, length, Control::request, sequence ) ) return false;
+        // No retransmission: wait only for the current peer and sequence.
         const uint64_t start = radio_mac_now_ms();
         while( radio_mac_now_ms() - start < ack_timeout_ms ) {
             const auto elapsed = radio_mac_now_ms() - start;
@@ -84,6 +93,7 @@ public:
             if( frame.control == Control::ack ) {
                 if( decode( frame.source ) == destination && frame.sequence == sequence ) return true;
             } else if( count < 4 ) {
+                // Acknowledge only frames that fit in the pending queue.
                 pending[(head + count) % 4] = frame;
                 ++count;
                 acknowledge( frame );
@@ -97,6 +107,7 @@ public:
     }
 
     bool receive( Frame& out ) {
+        // Deliver frames buffered during ACK wait before reading new bytes.
         if( count ) {
             out = pending[head];
             head = (head + 1) % 4;

@@ -10,9 +10,9 @@ A bounded public byte-radio experiment for the PocketOS / ATUM ecosystem. Every 
 Boot github.com/vincentteuben/Radio
 ```
 
-See [llms.txt](llms.txt) for exact manual TX/RX semantics and acceptance steps. Inspect the live [public channel](cyberspace/channel1.json).
+See [llms.txt](llms.txt) for the active monitor policy and [LIVE.md](LIVE.md) for deliberate native MAC operations. Inspect the [historical byte log](cyberspace/channel1.json) or [current MAC log](cyberspace/mac-channel1.json).
 
-## Architecture
+## Historical byte-radio architecture
 
 - [src/radio.h](src/radio.h): byte-level contract.
 - [src/radio_github.cpp](src/radio_github.cpp): portable C++ protocol core, requiring a platform-provided GitHub read/CAS/clock adapter. Native REST implementation is not yet included.
@@ -21,9 +21,9 @@ See [llms.txt](llms.txt) for exact manual TX/RX semantics and acceptance steps. 
 
 Nominal maximum 1 bit/s: at least eight seconds between recorded bytes. This is not a continuous stream or guaranteed real-time speed. Manual explicit user commands only, no polling, at most 32 lifetime transmissions for this experiment. No automatic retries. Use non-sensitive test bytes only; everything is public. Follow [GitHub REST best practices](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api).
 
-## First Contact
+## Historical First Contact — 11 December 2026
 
-Boot both stations before transmitting. A sends 05, B reads 05 and sends 06 after the required interval, A reads its 05 echo then 06. No automatic response. Both receptions must come from the actual shared log. The empty initial channel is not evidence of contact.
+The retired [byte-only procedure](docs/history/first-contact-llm.md) is archived for reference; it is not an active TX procedure. In the original experiment, both stations booted before transmitting. A sends 05, B reads 05 and sends 06 after the required interval, A reads its 05 echo then 06. No automatic response. Both receptions must come from the actual shared log. The empty initial channel is not evidence of contact.
 
 Previous on-device observations: local BroadcastChannel loopback and same-chat previews succeeded; independent Chrome chats and native-to-Chrome delivery failed. The GitHub connector POC achieved First Contact on 11 December 2026: two independent chats exchanged ENQ and ACK, with both bytes verified in the public channel. No WASM module or native HTTP adapter yet; no changes to ATUM or RAITH.
 

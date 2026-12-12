@@ -1,16 +1,18 @@
 // =============================================================================
 //
-// RADIO - GitHub target
+// RADIO - historical GitHub byte target
 //
 // Explicit byte operations over a validated channel log.
 //
 // =============================================================================
 
 #include "radio_github.h"
+
 namespace {
 radio_github::Host* host = nullptr;
 size_t cursor = 0;
 constexpr uint64_t gap = 8;
+
 bool valid( const radio_github::Channel& c ) {
     if( c.count > radio_github::capacity || c.blob_sha.empty() ) return false;
     for( size_t i = 0; i < c.count; ++i ) {
@@ -22,6 +24,7 @@ bool valid( const radio_github::Channel& c ) {
     return true;
 }
 }
+
 bool radio_github::boot( Host& h ) {
     host = nullptr;
     Channel c;
@@ -30,6 +33,7 @@ bool radio_github::boot( Host& h ) {
     host = &h;
     return true;
 }
+
 bool radio_tx( uint8_t byte ) {
     radio_github::Channel c;
     uint64_t now = 0;
@@ -43,6 +47,7 @@ bool radio_tx( uint8_t byte ) {
     ++c.count;
     return host->write( c );
 }
+
 bool radio_rx( uint8_t& byte ) {
     radio_github::Channel c;
     if( !host || !host->read( c ) || !valid( c ) || cursor >= c.count ) return false;

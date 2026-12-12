@@ -13,9 +13,11 @@
 #include <vector>
 
 using Bytes = std::vector<uint8_t>;
+
 static void hex( const Bytes& v, size_t start, size_t end ) {
     for( size_t i = start; i < end; ++i ) printf( "%02X", unsigned( v[i] ) );
 }
+
 // Independent nibble-table CRC implementation, CCITT-FALSE.
 static uint16_t checksum( const Bytes& v, size_t n ) {
     static const uint16_t table[16] = {
@@ -29,6 +31,7 @@ static uint16_t checksum( const Bytes& v, size_t n ) {
     }
     return r;
 }
+
 static void inspect( const Bytes& raw, bool closed ) {
     printf( "RAW: " );
     hex( raw, 0, raw.size() );
@@ -92,6 +95,7 @@ static void inspect( const Bytes& raw, bool closed ) {
            got, expected, got == expected ? "OK" : "FAIL",
            got == expected ? "VALID" : "INVALID" );
 }
+
 int main() {
     puts( "RADIO MONITOR — RX ONLY" );
     Bytes raw;
