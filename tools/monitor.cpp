@@ -50,9 +50,24 @@ static void inspect( const Bytes& raw, bool closed ) {
         }
         body.push_back( b );
     }
-    if( body.size() < 19 || body.size() != size_t( 19 ) + body[16] ) {
+    if( body.size() < 19 ) {
         puts( "FRAME INVALID: length\n" );
         return;
+    }
+    const size_t end = 17 + size_t( body[16] );
+    const bool extended = body.size() == end + 7;
+    if( body.size() != end + 2 && !extended ) {
+        puts( "FRAME INVALID: length\n" );
+        return;
+    }
+    if( extended ) {
+        uint32_t seq = 0;
+        for( size_t i = 1; i <= 4; ++i ) seq = (seq << 8) | body[end+i];
+        if( !seq || (body[end] != 1 && (body[end] != 2 || body[16] != 0)) ) {
+            puts( "FRAME INVALID: control\n" );
+            return;
+        }
+        printf( "CONTROL: %s SEQ: %u\n", body[end] == 1 ? "ACK REQUEST" : "ACK", unsigned( seq ) );
     }
     printf( "SRC: " );
     hex( body, 0, 8 );
@@ -61,10 +76,10 @@ static void inspect( const Bytes& raw, bool closed ) {
     hex( body, 8, 16 );
     puts( "" );
     printf( "LEN: %u\nDATA: ", unsigned( body[16] ) );
-    hex( body, 17, body.size()-2 );
+    hex( body, 17, end );
     puts( "" );
     printf( "MSG: " );
-    for( size_t i = 17; i < body.size()-2; ++i ) {
+    for( size_t i = 17; i < end; ++i ) {
         unsigned b = body[i];
         // Never allow control bytes or terminal escapes from the public ether.
         if( b >= 32 && b <= 126 && b != 92 ) putchar( int( b ) );
@@ -98,7 +113,7 @@ int main() {
             printf( "OVERSIZE BYTE: %02X\n", unsigned( b ) );
         } else {
             raw.push_back( b );
-            if( raw.size() > 549 ) {
+            if( raw.size() > 559 ) {
                 printf( "RAW: " );
                 hex( raw, 0, raw.size() );
                 puts( "" );

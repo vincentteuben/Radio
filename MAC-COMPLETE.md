@@ -1,6 +1,6 @@
 # MAC COMPLETE — offline acceptance
 
-Wire format v0.2 is unchanged. The portable MAC service binds a source EUID,
+Ordinary v0.2 wire bytes are unchanged; local-only ACK extension is documented in FRAME.md. The portable MAC service binds a source EUID,
 transmits addressed frames and only delivers valid local unicast or broadcast.
 Raw receive echo includes the sender; MAC broadcast echo is delivered to the
 sender too. Unicast to a different address is never delivered by the service.
@@ -30,4 +30,26 @@ binascii CRC oracle. GitHub Actions logs provide reproducible evidence for
 the exact commit; this document is a test plan, not a claim of passing.
 
 No public channel reads or writes are needed. No live TX, callsign, QSL,
-routing, mesh, real RF arbitration, or automatic ACK/retry is authorized.
+routing, mesh, real RF arbitration, or automatic public ACK/retry is authorized.
+
+## Public MAC API
+
+```cpp
+Mac( uint64_t own );
+bool unicast( uint64_t destination, const uint8_t* data, size_t length, bool ack = false );
+bool broadcast( const uint8_t* data, size_t length );
+bool receive( Frame& out );
+```
+
+With ack=false, success means local byte TX accepted. With ack=true, success
+requires a CRC-valid ACK from the exact peer to this station for the current
+sequence within 1000 ms after TX. No retransmission. An ACK confirms MAC
+acceptance, not application processing. receive() returns the next addressed
+data frame or false on target no-data/EOF; it does not expose ACK frames.
+It automatically acknowledges valid local requests. While waiting for ACK,
+up to four received data frames are retained; excess frames are dropped
+without acknowledgement. Sequence is per instance and not replay-proof
+across restarts or wrap. One MAC instance, one calling thread, one outstanding
+request; no simultaneous calls. LocalLink RX blocks until a byte or EOF;
+NULL RX is nonblocking. Timeout bounds ACK waiting, not a blocking TX.
+No public backend implements the MAC timing contract.

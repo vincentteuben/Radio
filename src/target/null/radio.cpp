@@ -82,3 +82,20 @@ bool radio_rx( uint8_t& byte ) {
     ++cursor;
     return true;
 }
+
+#include "../../mac_wait.h"
+#include <chrono>
+#include <thread>
+
+uint64_t radio_mac_now_ms() {
+    using namespace std::chrono;
+    return uint64_t( duration_cast<milliseconds>( steady_clock::now().time_since_epoch() ).count() );
+}
+bool radio_mac_rx_wait( uint8_t& byte, uint32_t timeout_ms ) {
+    const auto start = radio_mac_now_ms();
+    do {
+        if( radio_rx( byte ) ) return true;
+        std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+    } while( radio_mac_now_ms() - start < timeout_ms );
+    return false;
+}

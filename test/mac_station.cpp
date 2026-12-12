@@ -20,14 +20,8 @@
 
 using namespace cyberspace;
 
-static void address( uint8_t (&id)[8], unsigned value ) {
-    memset( id, value == 255 ? 0xFF : 0, 8 );
-    id[7] = uint8_t( value );
-}
-
 static bool transmit( Mac& mac, unsigned dest, unsigned seq, bool sweep ) {
-    uint8_t id[8], data[255]{};
-    address( id, dest );
+    uint8_t data[255]{};
     size_t n = sweep ? seq % 256 : 6;
     if( sweep ) {
         for( size_t i = 0; i < n; ++i ) data[i] = uint8_t( i );
@@ -36,7 +30,7 @@ static bool transmit( Mac& mac, unsigned dest, unsigned seq, bool sweep ) {
         data[4] = 0x7D;
         data[5] = 0x7E;
     }
-    return mac.transmit( id, data, n );
+    return dest == 255 ? mac.broadcast( data, n ) : mac.unicast( dest, data, n );
 }
 
 static void hex( std::string& line, const uint8_t* data, size_t size ) {
@@ -60,8 +54,7 @@ static void report( FILE* file, const Frame& frame ) {
 int main( int argc, char** argv ) {
 #ifdef RADIO_NULL_TEST
     if( argc != 3 || !radio_null_boot( argv[1] ) ) return 1;
-    uint8_t own[8];
-    address( own, unsigned( std::stoul( argv[2] ) ) );
+    const auto own = std::stoull( argv[2] );
     Mac mac( own );
     puts( "ONLINE" );
     fflush( stdout );
@@ -73,8 +66,7 @@ int main( int argc, char** argv ) {
             puts( transmit( mac, dest, seq, false ) ? "TX OK" : "TX FAIL" );
         } else if( command == "RX" ) {
             Frame frame;
-            uint8_t byte;
-            while( radio_rx( byte ) ) if( mac.feed( byte, frame ) ) report( stdout, frame );
+            while( mac.receive( frame ) ) report( stdout, frame );
             puts( "DONE" );
         } else return 1;
         fflush( stdout );
@@ -82,8 +74,7 @@ int main( int argc, char** argv ) {
     radio_null_shutdown();
 #else
     if( argc < 2 || (argc - 2) % 3 ) return 1;
-    uint8_t own[8];
-    address( own, unsigned( std::stoul( argv[1] ) ) );
+    const auto own = std::stoull( argv[1] );
     Mac tx( own ), rx( own );
     bool ok = true;
     std::thread sender( [&]() {
@@ -97,8 +88,7 @@ int main( int argc, char** argv ) {
         close( STDOUT_FILENO );
     } );
     Frame frame;
-    uint8_t byte;
-    while( radio_rx( byte ) ) if( rx.feed( byte, frame ) ) report( stderr, frame );
+    while( rx.receive( frame ) ) report( stderr, frame );
     sender.join();
     if( !ok ) return 1;
 #endif

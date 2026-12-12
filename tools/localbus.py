@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 
 FLAG = b'\x7e'
-MAX_WIRE = 550
+MAX_WIRE = 560
 
 
 def exchange(commands, monitor, collision=False):

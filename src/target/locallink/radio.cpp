@@ -36,3 +36,24 @@ bool radio_rx( uint8_t& byte ) {
     byte = value;
     return true;
 }
+
+#include "../../mac_wait.h"
+#include <chrono>
+#include <poll.h>
+
+uint64_t radio_mac_now_ms() {
+    using namespace std::chrono;
+    return uint64_t( duration_cast<milliseconds>( steady_clock::now().time_since_epoch() ).count() );
+}
+bool radio_mac_rx_wait( uint8_t& byte, uint32_t timeout_ms ) {
+    const auto start = radio_mac_now_ms();
+    while( radio_mac_now_ms() - start < timeout_ms ) {
+        const auto elapsed = radio_mac_now_ms() - start;
+        if( elapsed >= timeout_ms ) return false;
+        pollfd input{STDIN_FILENO, POLLIN, 0};
+        const auto ready = poll( &input, 1, int( timeout_ms - elapsed ) );
+        if( ready > 0 ) return radio_rx( byte );
+        if( ready == 0 || errno != EINTR ) return false;
+    }
+    return false;
+}

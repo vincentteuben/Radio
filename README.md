@@ -52,3 +52,7 @@ Run `sh test/broadcast.sh`; see [actual test evidence](test/broadcast-result.txt
 ## Current MAC v0.2 — LocalLink and monitor
 
 See [FRAME.md](FRAME.md) and [LIVE.md](LIVE.md). The sections above describe the earlier experiments; their saved result files are historical. The current source uses source-first addressing and CRC16. Linux: `make test` runs only offline tests. `python3 tools/locallink.py --tx ./build/hello_world --rx ./build/monitor --rx ./build/monitor` connects independent processes with anonymous pipes and explicit fan-out. LocalLink is a finite one-transmitter POC, not yet a multi-transmitter mesh. `python3 tools/cybernet_monitor.py` is a manually invoked RX-only public snapshot. The legacy channel is preserved, and the new MAC log starts empty. No live TX, QSL, or callsign is authorized by this milestone.
+
+## Local MAC service
+
+See [MAC-COMPLETE.md](MAC-COMPLETE.md) for the three-function API, multi-TX LocalLink and local-only optional ACK acceptance. The public monitor remains RX-only; no automatic public replies.
