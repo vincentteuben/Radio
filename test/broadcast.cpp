@@ -1,3 +1,11 @@
+// =============================================================================
+//
+// RADIO - Broadcast acceptance
+//
+// One sender, three independent local receivers.
+//
+// =============================================================================
+
 #include "frame.h"
 #include "radio_null.h"
 #include <cassert>

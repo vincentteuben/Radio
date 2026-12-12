@@ -1,3 +1,11 @@
+// =============================================================================
+//
+// RADIO - GitHub target
+//
+// Explicit byte operations over a validated channel log.
+//
+// =============================================================================
+
 #include "radio_github.h"
 namespace {
 radio_github::Host* host = nullptr;

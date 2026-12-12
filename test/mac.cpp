@@ -1,3 +1,11 @@
+// =============================================================================
+//
+// RADIO - MAC acceptance
+//
+// Reference CRC, exact wire bytes and frame boundary cases.
+//
+// =============================================================================
+
 #include "frame.h"
 #include <cassert>
 #include <vector>

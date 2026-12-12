@@ -1,3 +1,11 @@
+// =============================================================================
+//
+// RADIO - Test station
+//
+// Interactive station for local byte transport tests.
+//
+// =============================================================================
+
 #include "radio_null.h"
 #include <iostream>
 #include <iomanip>

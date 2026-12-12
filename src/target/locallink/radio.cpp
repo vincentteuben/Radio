@@ -1,3 +1,13 @@
+// =============================================================================
+//
+// RADIO - LocalLink target
+//
+// Local pipe transport. No network connection.
+//
+//   stdin --> radio_rx()     radio_tx() --> stdout
+//
+// =============================================================================
+
 #include "../../radio.h"
 #include <cerrno>
 #include <unistd.h>

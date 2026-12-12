@@ -1,3 +1,11 @@
+// =============================================================================
+//
+// RADIO - NULL target
+//
+// File-backed byte transport for offline testing.
+//
+// =============================================================================
+
 #include "radio_null.h"
 #include <cerrno>
 #include <fcntl.h>

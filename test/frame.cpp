@@ -1,3 +1,11 @@
+// =============================================================================
+//
+// RADIO - Frame acceptance
+//
+// Separate local TX and RX processes; frame and resync checks.
+//
+// =============================================================================
+
 #include "frame.h"
 #include "radio_null.h"
 #include <cassert>

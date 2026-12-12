@@ -1,3 +1,11 @@
+// =============================================================================
+//
+// RADIO - RX-only monitor
+//
+// Independent wire inspection and CRC validation.
+//
+// =============================================================================
+
 // Independent wire inspector. Deliberately does not include frame.h.
 #include "radio.h"
 #include <cstdint>
