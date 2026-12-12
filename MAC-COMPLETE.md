@@ -29,8 +29,7 @@ sniffer's raw wire, CRC status and every station delivery with a Python
 binascii CRC oracle. GitHub Actions logs provide reproducible evidence for
 the exact commit; this document is a test plan, not a claim of passing.
 
-No public channel reads or writes are needed. No live TX, callsign, QSL,
-routing, mesh, real RF arbitration, or automatic public ACK/retry is authorized.
+No public channel reads or writes are needed. This offline suite authorizes no live TX. See LIVE.md for explicit public data-frame operations. No routing, mesh, real RF arbitration or automatic public ACK/retry.
 
 ## Public MAC API
 
@@ -52,4 +51,4 @@ without acknowledgement. Sequence is per instance and not replay-proof
 across restarts or wrap. One MAC instance, one calling thread, one outstanding
 request; no simultaneous calls. LocalLink RX blocks until a byte or EOF;
 NULL RX is nonblocking. Timeout bounds ACK waiting, not a blocking TX.
-No public backend implements the MAC timing contract.
+The public one-shot station (LIVE.md) deliberately does not implement synchronous ACK timing.

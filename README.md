@@ -51,8 +51,12 @@ Run `sh test/broadcast.sh`; see [actual test evidence](test/broadcast-result.txt
 
 ## Current MAC v0.2 — LocalLink and monitor
 
-See [FRAME.md](FRAME.md) and [LIVE.md](LIVE.md). The sections above describe the earlier experiments; their saved result files are historical. The current source uses source-first addressing and CRC16. Linux: `make test` runs only offline tests. `python3 tools/locallink.py --tx ./build/hello_world --rx ./build/monitor --rx ./build/monitor` connects independent processes with anonymous pipes and explicit fan-out. LocalLink is a finite one-transmitter POC, not yet a multi-transmitter mesh. `python3 tools/cybernet_monitor.py` is a manually invoked RX-only public snapshot. The legacy channel is preserved, and the new MAC log starts empty. No live TX, QSL, or callsign is authorized by this milestone.
+See [FRAME.md](FRAME.md) and [LIVE.md](LIVE.md). The sections above describe the earlier experiments; their saved result files are historical. The current source uses source-first addressing and CRC16. Linux: `make test` runs only offline tests. `python3 tools/locallink.py --tx ./build/hello_world --rx ./build/monitor --rx ./build/monitor` connects independent processes with anonymous pipes and explicit fan-out. The initial LocalLink CLI is a finite one-transmitter POC; the newer local MAC suite supports multiple transmitters. Neither is an RF mesh. `python3 tools/cybernet_monitor.py` is a manually invoked RX-only public snapshot. The legacy channel is preserved; the MAC log now contains the first Station Zero broadcast.
 
 ## Local MAC service
 
 See [MAC-COMPLETE.md](MAC-COMPLETE.md) for the three-function API, multi-TX LocalLink and local-only optional ACK acceptance. The public monitor remains RX-only; no automatic public replies.
+
+## Explicit live MAC station
+
+See [LIVE.md](LIVE.md). `make` builds a native one-shot MAC station and `tools/cybernet.py` supplies the GitHub transport. RX is explicit and TX requires deliberate confirmation plus repository-scoped credentials. Ordinary data frames only; ACK timing, RF and ATUM integration remain separate milestones. CI never uses the public channel.
